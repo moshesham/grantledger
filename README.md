@@ -23,3 +23,22 @@ Prototype, 2026-12-27: 12 real Form 990-PF filings parsed into the gold schema, 
 
 ## License
 Code: MIT (to be confirmed). Source data: IRS public disclosure data.
+
+## Quickstart (Python, end to end)
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e '.[irs,dev]'
+.venv/bin/grantledger ingest-sample          # real IRS sample into SQLite
+.venv/bin/grantledger stats
+.venv/bin/grantledger search baltimore
+.venv/bin/grantledger serve                  # UI + API on http://127.0.0.1:8000
+.venv/bin/grantledger ingest-irs --limit 500 # live IRS 990-PF pull
+.venv/bin/python -m pytest -q
+```
+
+## Layout
+- `src/grantledger/irs.py`: TEOS index streaming + range extraction from batch zips (Deflate64 handled).
+- `src/grantledger/parse.py`: 990-PF XML to gold records, quarantine on invalid grant lines.
+- `src/grantledger/store.py`: SQLite gold store, provenance on every row.
+- `src/grantledger/search.py`: funder search with grant lines.
+- `src/grantledger/api.py` + `web/index.html`: stdlib HTTP API and search UI, no required dependencies.
+- `src/grantledger/cli.py`: `ingest-sample`, `ingest-irs`, `search`, `stats`, `serve`.
